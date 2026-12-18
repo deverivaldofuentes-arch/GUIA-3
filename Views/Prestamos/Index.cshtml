@@ -1,0 +1,85 @@
+@model IReadOnlyList<Prestamo>
+@{
+    ViewData["Title"] = "Listado de préstamos";
+    var busqueda = (string)(ViewBag.Busqueda ?? "");
+    var vencidos = (int)ViewBag.TotalVencidos;
+}
+<section class="page-heading">
+    <div>
+        <h1>Préstamos registrados</h1>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Nuevo préstamo</a>
+</section>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="success-message" role="status">@mensaje</div>
+}
+
+<div class="stats-grid">
+    <article class="stat-card"><span>Préstamos</span><strong>@Model.Count</strong></article>
+    <article class="stat-card"><span>Vencidos</span><strong>@vencidos</strong></article>
+</div>
+
+<form method="get" asp-action="Index" class="search-bar">
+    <label class="sr-only" for="busqueda">Buscar por título del libro</label>
+    <input id="busqueda" name="busqueda" value="@busqueda" placeholder="Buscar por título del libro..." />
+    <button type="submit" class="btn btn-dark">Buscar</button>
+    @if (!string.IsNullOrWhiteSpace(busqueda))
+    {
+        <a class="text-link" asp-action="Index">Limpiar</a>
+    }
+</form>
+
+<div class="panel table-panel">
+    <div class="table-heading">
+        <div><h2>Listado general</h2><p class="muted">Los registros más recientes aparecen primero.</p></div>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No hay préstamos para mostrar</h3>
+            <p>@(string.IsNullOrWhiteSpace(busqueda) ? "Registra el primer préstamo para comenzar." : "No se encontraron títulos que coincidan con la búsqueda.")</p>
+            @if (string.IsNullOrWhiteSpace(busqueda))
+            {
+                <a class="btn btn-primary" asp-action="Create">Registrar primer préstamo</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Lector</th><th>Libro</th><th>Fecha de devolución</th><th>Estado / días restantes</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    var dias = (p.FechaDevolucion!.Value.Date - DateTime.Today).Days;
+                    var estaVencido = dias < 0;
+                    <tr>
+                        <td><strong>@p.NombreLector</strong><small class="cell-sub">@p.CodigoLector · @p.TipoLector</small></td>
+                        <td><strong>@p.TituloLibro</strong><small class="cell-sub">@p.CodigoEjemplar</small></td>
+                        <td>@p.FechaDevolucion.Value.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (estaVencido)
+                            {
+                                <span class="status status-overdue">VENCIDO</span>
+                                <small class="cell-sub">Hace @Math.Abs(dias) día(s)</small>
+                            }
+                            else if (dias == 0)
+                            {
+                                <span class="status status-today">DEVOLUCIÓN HOY</span>
+                            }
+                            else
+                            {
+                                <span class="status status-ok">@dias día(s)</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

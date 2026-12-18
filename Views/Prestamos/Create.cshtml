@@ -1,0 +1,75 @@
+@model Prestamo
+@{
+    ViewData["Title"] = "Registrar préstamo";
+    var hoy = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<section class="page-heading">
+    <div>
+        <h1>Registrar préstamo</h1>
+    </div>
+    <a class="back-link" asp-action="Index">Volver</a>
+</section>
+
+<form asp-action="Create" method="post" class="panel form-panel" id="prestamoForm">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+    <h2>Datos del lector</h2>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="CodigoLector"></label><span class="required">*</span>
+            <input asp-for="CodigoLector" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" autocomplete="off" />
+            <span asp-validation-for="CodigoLector" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="NombreLector"></label><span class="required">*</span>
+            <input asp-for="NombreLector" maxlength="60" minlength="3" required placeholder="Ana Pérez" autocomplete="name" />
+            <span asp-validation-for="NombreLector" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="TipoLector"></label><span class="required">*</span>
+            <select asp-for="TipoLector" asp-items="Html.GetEnumSelectList<TipoLector>()">
+                <option value="">Seleccionar</option>
+            </select>
+            <span asp-validation-for="TipoLector" class="field-error"></span>
+        </div>
+    </div>
+
+    <h2 class="section-spaced">Datos del libro</h2>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="TituloLibro"></label><span class="required">*</span>
+            <input asp-for="TituloLibro" maxlength="100" required placeholder="Título del libro" />
+            <span asp-validation-for="TituloLibro" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="CodigoEjemplar"></label><span class="required">*</span>
+            <input asp-for="CodigoEjemplar" maxlength="8" pattern="LIB-[0-9]{4}" required placeholder="LIB-0042" />
+            <span asp-validation-for="CodigoEjemplar" class="field-error"></span>
+        </div>
+    </div>
+
+    <h2 class="section-spaced">Fechas</h2>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="FechaPrestamo"></label><span class="required">*</span>
+            <input asp-for="FechaPrestamo" type="date" min="@hoy" max="@hoy" />
+            <span asp-validation-for="FechaPrestamo" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="FechaDevolucion"></label><span class="required">*</span>
+            <input asp-for="FechaDevolucion" type="date" />
+            <span asp-validation-for="FechaDevolucion" class="field-error"></span>
+        </div>
+    </div>
+    <p class="field-help" id="ayudaDevolucion">Plazo máximo según el tipo de lector.</p>
+
+    <div class="form-actions">
+        <a class="btn btn-secondary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-primary" type="submit">Registrar préstamo</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
